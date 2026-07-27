@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Onboarding Karyawan</title>
+<style>
+/* ============================================================
+   ZONA EDIT KONTEN ada di bagian bawah file ini, di dalam tag
+   <script>, cari kata "CONFIG". Semua teks, link, dan tahapan
+   onboarding diatur dari sana — tidak perlu ubah kode di atas.
+   ============================================================ */
+:root{
+  --navy:#141A33;
+  --navy-2:#1F2749;
+  --paper:#F6F5F1;
+  --card:#FFFFFF;
+  --teal:#0E8F79;
+  --teal-dim:#E4F3EF;
+  --amber:#DE9A3C;
+  --amber-dim:#FBF0DD;
+  --ink:#1B1F2A;
+  --ink-soft:#5B6270;
+  --line:#E4E2DB;
+  --radius:14px;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --disp: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--body); -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;}
+button{font-family:inherit;}
+
+/* ---------- layout shell ---------- */
+.shell{display:flex; min-height:100vh;}
+.sidebar{
+  width:260px; flex:0 0 260px; background:var(--navy); color:#fff;
+  padding:28px 20px; position:sticky; top:0; height:100vh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:28px; z-index:40;
+}
+.brand{display:flex; flex-direction:column; gap:4px;}
+.brand .co{font-family:var(--disp); font-weight:700; font-size:1.15rem; letter-spacing:.2px;}
+.brand .tag{font-family:var(--mono); font-size:.68rem; color:#9AA3C4; text-transform:uppercase; letter-spacing:1.2px;}
+
+.navlist{display:flex; flex-direction:column; gap:4px; margin-top:6px;}
+.navlist a{
+  display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px;
+  text-decoration:none; color:#C7CCE3; font-size:.92rem; font-weight:500;
+  transition:background .15s, color .15s;
+}
+.navlist a .num{font-family:var(--mono); font-size:.72rem; color:#6C74A0; width:18px;}
+.navlist a:hover{background:#232C52; color:#fff;}
+.navlist a.active{background:var(--teal); color:#fff;}
+.navlist a.active .num{color:#D6F1EA;}
+
+.sidebar-foot{margin-top:auto; font-size:.75rem; color:#7981A8; line-height:1.5;}
+.sidebar-foot b{color:#C7CCE3;}
+
+.menu-btn{
+  display:none; position:fixed; top:14px; left:14px; z-index:60;
+  background:var(--navy); color:#fff; border:none; border-radius:10px;
+  width:42px; height:42px; font-size:1.2rem; cursor:pointer;
+}
+
+main{flex:1; min-width:0;}
+.topbar{
+  position:sticky; top:0; background:rgba(246,245,241,.92); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:16px 40px; z-index:30;
+}
+.rail{display:flex; align-items:center; gap:10px; max-width:760px;}
+.rail-label{font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); white-space:nowrap;}
+.rail-track{flex:1; height:6px; background:var(--line); border-radius:6px; overflow:hidden;}
+.rail-fill{height:100%; background:linear-gradient(90deg,var(--teal),#12B497); border-radius:6px; transition:width .4s ease;}
+.rail-pct{font-family:var(--mono); font-size:.78rem; font-weight:600; color:var(--teal); width:38px; text-align:right;}
+
+.section{display:none; padding:40px; max-width:900px; margin:0 auto;}
+.section.active{display:block; animation:fade .35s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+.eyebrow{font-family:var(--mono); font-size:.72rem; letter-spacing:1.4px; text-transform:uppercase; color:var(--teal); margin:0 0 8px;}
+h1{font-family:var(--disp); font-size:2rem; margin:0 0 10px; letter-spacing:-.3px;}
+.lede{color:var(--ink-soft); font-size:1rem; line-height:1.6; max-width:60ch; margin:0 0 30px;}
+
+/* ---------- home cards ---------- */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px; cursor:pointer; transition:transform .15s, box-shadow .15s; text-decoration:none; color:var(--ink);
+  display:block;
+}
+.card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(20,26,51,.08);}
+.card .k{font-family:var(--mono); font-size:.7rem; color:var(--amber); text-transform:uppercase; letter-spacing:1px;}
+.card h3{font-family:var(--disp); margin:6px 0 6px; font-size:1.1rem;}
+.card p{margin:0; color:var(--ink-soft); font-size:.88rem; line-height:1.5;}
+
+/* ---------- timeline ---------- */
+.phase{margin-bottom:26px;}
+.phase-head{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.phase-dot{width:10px; height:10px; border-radius:50%; background:var(--teal); flex:0 0 auto;}
+.phase-head h2{font-family:var(--disp); font-size:1.05rem; margin:0;}
+.phase-head .cnt{margin-left:auto; font-family:var(--mono); font-size:.75rem; color:var(--ink-soft);}
+.steps{list-style:none; margin:0; padding:0; border-left:2px solid var(--line); margin-left:4px;}
+.step{position:relative; padding:10px 0 10px 26px;}
+.step input{position:absolute; left:-7px; top:13px; width:16px; height:16px; accent-color:var(--teal); cursor:pointer;}
+.step label{font-weight:600; font-size:.94rem; cursor:pointer;}
+.step p{margin:4px 0 0; font-size:.85rem; color:var(--ink-soft); line-height:1.5;}
+.step.done label{color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--teal);}
+
+/* ---------- action pages (PK / submit) ---------- */
+.panel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px; margin-bottom:18px;}
+.panel h3{font-family:var(--disp); margin:0 0 12px; font-size:1.05rem;}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; background:var(--navy); color:#fff;
+  border:none; padding:13px 22px; border-radius:10px; font-weight:600; font-size:.92rem;
+  text-decoration:none; cursor:pointer;
+}
+.btn:hover{background:var(--navy-2);}
+.btn.teal{background:var(--teal);}
+.btn.teal:hover{background:#0B7A67;}
+.meta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;}
+.chip{background:var(--teal-dim); color:#0B7A67; font-family:var(--mono); font-size:.75rem; padding:6px 10px; border-radius:8px;}
+.chip.amber{background:var(--amber-dim); color:#93650F;}
+ul.reqs{margin:10px 0 0; padding-left:18px; color:var(--ink-soft); font-size:.9rem; line-height:1.7;}
+
+/* status stepper */
+.status-track{display:flex; align-items:center; margin:22px 0 6px;}
+.status-node{flex:1; text-align:center; position:relative;}
+.status-node .dot{width:26px; height:26px; border-radius:50%; background:var(--line); color:#fff; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-family:var(--mono); font-size:.75rem; font-weight:700;}
+.status-node.on .dot{background:var(--teal);}
+.status-node span.lbl{font-size:.8rem; color:var(--ink-soft); font-weight:600;}
+.status-node.on span.lbl{color:var(--ink);}
+.status-line{position:absolute; top:13px; left:-50%; width:100%; height:2px; background:var(--line); z-index:-1;}
+.status-node.on .status-line{background:var(--teal);}
+.status-node:first-child .status-line{display:none;}
+
+/* ---------- FAQ / guide accordion ---------- */
+.acc-item{border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; background:var(--card);}
+.acc-q{display:flex; align-items:center; justify-content:space-between; padding:16px 18px; cursor:pointer; font-weight:600; font-size:.93rem;}
+.acc-q .plus{font-family:var(--mono); color:var(--teal); font-size:1.1rem; transition:transform .2s;}
+.acc-item.open .plus{transform:rotate(45deg);}
+.acc-a{max-height:0; overflow:hidden; transition:max-height .25s ease;}
+.acc-a-in{padding:0 18px 16px; color:var(--ink-soft); font-size:.89rem; line-height:1.7;}
+.acc-a-in ol,.acc-a-in ul{margin:6px 0; padding-left:20px;}
+
+.contact-strip{display:flex; gap:14px; align-items:center; background:var(--navy); color:#fff; border-radius:var(--radius); padding:20px 24px; margin-top:30px; flex-wrap:wrap;}
+.contact-strip .t{font-family:var(--disp); font-size:1rem;}
+.contact-strip .s{font-size:.85rem; color:#B9C0E0;}
+.contact-strip .btn{margin-left:auto;}
+
+@media(max-width:900px){
+  .sidebar{position:fixed; left:-280px; transition:left .2s; box-shadow:0 0 40px rgba(0,0,0,.3);}
+  .sidebar.open{left:0;}
+  .menu-btn{display:block;}
+  .topbar{padding:16px 20px 16px 64px;}
+  .section{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" id="menuBtn">☰</button>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="co" id="brandName">Nama Perusahaan</div>
+      <div class="tag">Portal Onboarding</div>
+    </div>
+    <nav class="navlist" id="navlist"></nav>
+    <div class="sidebar-foot">
+      Butuh bantuan? Hubungi <b id="footHrName">Tim HR</b> di
+      <b id="footHrContact">hr@perusahaan.com</b>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="rail">
+        <span class="rail-label">Progres Onboarding Kamu</span>
+        <div class="rail-track"><div class="rail-fill" id="railFill" style="width:0%"></div></div>
+        <span class="rail-pct" id="railPct">0%</span>
+      </div>
+    </div>
+
+    <section class="section active" id="sec-home">
+      <p class="eyebrow">One Stop Onboarding</p>
+      <h1>Selamat datang! 👋</h1>
+      <p class="lede" id="homeLede">Semua yang kamu butuhkan untuk memulai — dari dokumen, akun kerja, sampai panduan sistem HR — ada di satu tempat ini.</p>
+      <div class="grid" id="homeGrid"></div>
+    </section>
+
+    <section class="section" id="sec-timeline">
+      <p class="eyebrow">Tahap 1</p>
+      <h1>Timeline Onboarding</h1>
+      <p class="lede">Centang setiap langkah yang sudah kamu selesaikan. Progres tersimpan selama kamu belum menutup tab ini.</p>
+      <div id="timelineWrap"></div>
+    </section>
+
+    <section class="section" id="sec-pk">
+      <p class="eyebrow">Tahap 2</p>
+      <h1>Buat Perjanjian Kerja</h1>
+      <div id="pkWrap"></div>
+    </section>
+
+    <section class="section" id="sec-submit">
+      <p class="eyebrow">Tahap 3</p>
+      <h1>Submit Perjanjian Kerja</h1>
+      <div id="submitWrap"></div>
+    </section>
+
+    <section class="section" id="sec-talenta">
+      <p class="eyebrow">Tahap 4</p>
+      <h1>Panduan Mekari Talenta</h1>
+      <p class="lede">Klik setiap topik untuk melihat langkah-langkahnya.</p>
+      <div id="talentaWrap"></div>
+    </section>
+
+    <div style="max-width:900px;margin:0 auto;padding:0 40px 60px;" id="contactSlot"></div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIG — SEMUA KONTEN WEBSITE DIATUR DI SINI.
+   Ubah teks, link, dan urutan di bawah ini. Tidak perlu sentuh bagian
+   lain di file ini. Simpan file, refresh browser — perubahan langsung
+   terlihat. Ganti semua tulisan "GANTI-LINK-INI" dengan link asli.
+   ===================================================================== */
+const CONFIG = {
+  companyName: "PBN",
+  hrName: "Tim HR PBN",
+  hrContact: "082294253253",
+  hrWhatsapp: "https://wa.me/62822942532530",
+
+  home: {
+    lede: "Semua yang kamu butuhkan untuk memulai — dari dokumen, akun kerja, sampai panduan sistem HR — ada di satu tempat ini.",
+    cards: [
+      { tag:"Mulai di sini", title:"Timeline Onboarding", desc:"Lihat seluruh alur, dari sebelum hari pertama sampai pengangkatan.", goto:"timeline" },
+      { tag:"Langkah 1", title:"Buat Perjanjian Kerja", desc:"Isi data dan buat draf Perjanjian Kerja kamu.", goto:"pk" },
+      { tag:"Langkah 2", title:"Submit Perjanjian Kerja", desc:"Upload dokumen yang sudah ditandatangani.", goto:"submit" },
+      { tag:"Panduan", title:"Cara Pakai Mekari Talenta", desc:"Aktivasi akun, absensi, cuti, slip gaji, dan lainnya.", goto:"talenta" }
+    ]
+  },
+
+  // ------------------- TIMELINE ONBOARDING -------------------
+  // Setiap "phase" = satu kelompok tahap. Setiap "steps" = daftar
+  // langkah dengan judul (t) dan penjelasan singkat (d).
+  timeline: [
+    { phase:"Sebelum Hari Pertama", steps:[
+      { t:"Lengkapi dokumen pra-kerja", d:"KTP, NPWP, rekening bank, ijazah — dikumpulkan lewat link yang dikirim tim HR." },
+      { t:"Aktivasi email & akun kerja", d:"Kamu akan menerima email undangan aktivasi dari tim IT/HR maksimal H-2 sebelum mulai kerja." },
+      { t:"Tanda tangan Perjanjian Kerja", d:"Buka menu 'Buat Perjanjian Kerja' dan 'Submit Perjanjian Kerja' di sidebar." },
+      { t:"Aktivasi akun Talenta", d:"Cek panduan di menu 'Panduan Talenta' untuk langkah aktivasi." },
+    ]},
+    { phase:"Hari Pertama", steps:[
+      { t:"Pengenalan perusahaan", d:"Sesi pengenalan visi, misi, struktur tim, dan budaya kerja bersama HR." },
+      { t:"Jadwal orientasi", d:"HR akan membagikan agenda orientasi minggu pertama via email/WhatsApp." },
+    ]},
+    { phase:"Masa Probation", steps:[
+      { t:"Onboarding tim & tools kerja", d:"Pengenalan ke tim langsung dan sistem/tools yang dipakai sehari-hari." },
+      { t:"Check-in probation", d:"Diskusi progres berkala dengan atasan langsung dan HR." },
+    ]},
+    { phase:"Evaluasi & Pengangkatan", steps:[
+      { t:"Evaluasi akhir probation", d:"Penilaian kinerja bersama atasan langsung menjelang akhir masa probation." },
+      { t:"Pengangkatan karyawan tetap", d:"Penandatanganan status karyawan tetap dan penyesuaian benefit." },
+    ]},
+  ],
+
+  // ------------------- BUAT PERJANJIAN KERJA -------------------
+  pk: {
+    intro: "Perjanjian Kerja dibuat otomatis berdasarkan data yang kamu isi di form berikut. Proses hanya butuh sekitar 5 menit.",
+    buttonLabel: "Buka Form Perjanjian Kerja",
+    buttonLink: "https://forms.gle/Brrbyj12uxEB4NMp8", // link Google Form pembuatan PK
+    requirements: [
+      "KTP yang masih berlaku",
+      "NPWP (jika sudah punya)",
+      "Nomor rekening bank atas nama sendiri",
+      "Posisi & tanggal mulai kerja (dari email penawaran)"
+    ],
+    etaLabel: "Estimasi proses: 1–2 hari kerja",
+  },
+
+  // ------------------- SUBMIT PERJANJIAN KERJA -------------------
+  submit: {
+    intro: "Setelah Perjanjian Kerja ditandatangani, upload dokumennya di sini.",
+    buttonLabel: "Upload Dokumen",
+    buttonLink: "https://forms.gle/KMxb3L7BcRrWeWxw9", // link Google Form upload
+    format: "Format file: PDF, maksimal 10MB",
+    deadline: "Batas waktu: 3 hari setelah dokumen diterima",
+    statusNote: "Kamu akan menerima email konfirmasi otomatis setelah dokumen diterima dan diverifikasi tim HR.",
+    // ubah currentStatus: 1 = Menunggu Upload, 2 = Sedang Diverifikasi, 3 = Selesai
+    currentStatus: 1,
+    statusLabels: ["Menunggu Upload", "Sedang Diverifikasi", "Selesai"]
+  },
+
+  // ------------------- PANDUAN TALENTA -------------------
+  // Tiap item = satu topik. steps = daftar langkah (teks biasa).
+  // videoUrl bersifat opsional — kosongkan "" jika belum ada video.
+  talenta: [
+    { q:"Cara aktivasi akun", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka email undangan dari Mekari Talenta.",
+      "Klik tombol 'Aktivasi Akun' di email tersebut.",
+      "Buat password sesuai ketentuan (minimal 8 karakter, kombinasi huruf & angka).",
+      "Login menggunakan email kantor dan password yang baru dibuat."
+    ]},
+    { q:"Cara login", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka talenta.co / aplikasi Mekari Talenta.",
+      "Masukkan email kantor dan password.",
+      "Klik 'Masuk'."
+    ]},
+    { q:"Cara ganti password", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Login ke akun Talenta.",
+      "Buka menu Profil → Keamanan Akun.",
+      "Pilih 'Ubah Password', masukkan password lama dan baru."
+    ]},
+    { q:"Cara melengkapi data pribadi", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka menu Profil Saya.",
+      "Lengkapi data pribadi, kontak darurat, dan pendidikan.",
+      "Klik 'Simpan'."
+    ]},
+    { q:"Cara upload foto profil", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka menu Profil Saya.",
+      "Klik ikon kamera di foto profil.",
+      "Pilih foto dari perangkat, lalu simpan."
+    ]},
+    { q:"Cara melakukan absensi", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka aplikasi Talenta di HP (pastikan lokasi/GPS aktif).",
+      "Klik tombol 'Absen Masuk' saat tiba, dan 'Absen Pulang' saat selesai kerja."
+    ]},
+    { q:"Cara mengajukan cuti / izin", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka menu Cuti & Izin.",
+      "Klik 'Ajukan', pilih jenis dan tanggal cuti/izin.",
+      "Isi alasan, lalu kirim untuk disetujui atasan."
+    ]},
+    { q:"Cara melihat slip gaji", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka menu Slip Gaji / Payroll.",
+      "Pilih periode bulan yang ingin dilihat.",
+      "Klik untuk membuka atau mengunduh slip dalam format PDF."
+    ]},
+    { q:"Cara melihat info BPJS & data kepegawaian", videoUrl:"https://drive.google.com/file/d/1G8Gflvg5F-AFfgOYlH-Cu8XT8Hic2Io6/view?usp=sharing", steps:[
+      "Buka menu Data Kepegawaian.",
+      "Pilih tab BPJS Ketenagakerjaan / BPJS Kesehatan untuk melihat nomor & status."
+    ]},
+  ]
+};
+/* ===================== BATAS ZONA EDIT KONTEN ===================== */
+/* Jangan ubah kode di bawah ini kecuali sudah familiar dengan JavaScript. */
+
+const NAV = [
+  {id:"home", label:"Beranda"},
+  {id:"timeline", label:"Timeline Onboarding"},
+  {id:"pk", label:"Buat Perjanjian Kerja"},
+  {id:"submit", label:"Submit Perjanjian Kerja"},
+  {id:"talenta", label:"Panduan Talenta"},
+];
+
+document.getElementById('brandName').textContent = CONFIG.companyName;
+document.getElementById('footHrName').textContent = CONFIG.hrName;
+document.getElementById('footHrContact').textContent = CONFIG.hrContact;
+document.getElementById('homeLede').textContent = CONFIG.home.lede;
+
+// ---- sidebar nav ----
+const navlist = document.getElementById('navlist');
+NAV.forEach((n,i)=>{
+  const a = document.createElement('a');
+  a.href = '#'+n.id;
+  a.dataset.id = n.id;
+  a.innerHTML = `<span class="num">0${i}</span>${n.label}`;
+  a.onclick = ()=>{ closeSidebarMobile(); };
+  navlist.appendChild(a);
+});
+
+function goto(id){ location.hash = id; }
+function closeSidebarMobile(){ document.getElementById('sidebar').classList.remove('open'); }
+document.getElementById('menuBtn').onclick = ()=> document.getElementById('sidebar').classList.toggle('open');
+
+function render(){
+  const id = (location.hash||'#home').slice(1);
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const target = document.getElementById('sec-'+id) || document.getElementById('sec-home');
+  target.classList.add('active');
+  document.querySelectorAll('.navlist a').forEach(a=>a.classList.toggle('active', a.dataset.id===id));
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange', render);
+
+// ---- home cards ----
+const homeGrid = document.getElementById('homeGrid');
+CONFIG.home.cards.forEach(c=>{
+  const el = document.createElement('a');
+  el.className='card'; el.href = '#'+c.goto;
+  el.innerHTML = `<div class="k">${c.tag}</div><h3>${c.title}</h3><p>${c.desc}</p>`;
+  homeGrid.appendChild(el);
+});
+
+// ---- timeline ----
+const timelineWrap = document.getElementById('timelineWrap');
+let totalSteps=0, doneSteps=0;
+CONFIG.timeline.forEach((ph,pi)=>{
+  const phaseEl = document.createElement('div');
+  phaseEl.className='phase';
+  const stepsHtml = ph.steps.map((s,si)=>{
+    totalSteps++;
+    const cid = `step-${pi}-${si}`;
+    return `<li class="step" id="li-${cid}">
+      <input type="checkbox" id="${cid}" onchange="toggleStep('${cid}')">
+      <label for="${cid}">${s.t}</label>
+      <p>${s.d}</p>
+    </li>`;
+  }).join('');
+  phaseEl.innerHTML = `
+    <div class="phase-head"><span class="phase-dot"></span><h2>${ph.phase}</h2><span class="cnt" id="cnt-${pi}">0/${ph.steps.length}</span></div>
+    <ul class="steps">${stepsHtml}</ul>`;
+  timelineWrap.appendChild(phaseEl);
+});
+
+function toggleStep(cid){
+  const cb = document.getElementById(cid);
+  const li = document.getElementById('li-'+cid);
+  li.classList.toggle('done', cb.checked);
+  updateProgress();
+}
+function updateProgress(){
+  const boxes = timelineWrap.querySelectorAll('input[type=checkbox]');
+  doneSteps = Array.from(boxes).filter(b=>b.checked).length;
+  const pct = totalSteps ? Math.round((doneSteps/totalSteps)*100) : 0;
+  document.getElementById('railFill').style.width = pct+'%';
+  document.getElementById('railPct').textContent = pct+'%';
+  // per-phase counters
+  CONFIG.timeline.forEach((ph,pi)=>{
+    const cbs = document.querySelectorAll(`[id^="step-${pi}-"]`);
+    const done = Array.from(cbs).filter(b=>b.checked).length;
+    const c = document.getElementById('cnt-'+pi);
+    if(c) c.textContent = `${done}/${ph.steps.length}`;
+  });
+}
+
+// ---- PK page ----
+const pk = CONFIG.pk;
+document.getElementById('pkWrap').innerHTML = `
+  <div class="panel">
+    <p class="lede" style="margin-bottom:18px;">${pk.intro}</p>
+    <a class="btn teal" href="${pk.buttonLink}" target="_blank" rel="noopener">${pk.buttonLabel} ↗</a>
+    <div class="meta-row">
+      <span class="chip">${pk.etaLabel}</span>
+    </div>
+    <h3 style="margin-top:24px;">Dokumen yang perlu disiapkan</h3>
+    <ul class="reqs">${pk.requirements.map(r=>`<li>${r}</li>`).join('')}</ul>
+  </div>`;
+
+// ---- Submit page ----
+const sub = CONFIG.submit;
+const statusHtml = sub.statusLabels.map((lbl,i)=>{
+  const stepNo = i+1;
+  const on = stepNo <= sub.currentStatus;
+  return `<div class="status-node ${on?'on':''}">
+    <div class="status-line"></div>
+    <div class="dot">${stepNo}</div>
+    <span class="lbl">${lbl}</span>
+  </div>`;
+}).join('');
+document.getElementById('submitWrap').innerHTML = `
+  <div class="panel">
+    <p class="lede" style="margin-bottom:18px;">${sub.intro}</p>
+    <a class="btn teal" href="${sub.buttonLink}" target="_blank" rel="noopener">${sub.buttonLabel} ↗</a>
+    <div class="meta-row">
+      <span class="chip">${sub.format}</span>
+      <span class="chip amber">${sub.deadline}</span>
+    </div>
+    <h3 style="margin-top:26px;">Status Dokumen Kamu</h3>
+    <div class="status-track">${statusHtml}</div>
+    <p style="color:var(--ink-soft); font-size:.85rem; margin-top:14px;">${sub.statusNote}</p>
+  </div>`;
+
+// ---- Talenta accordion ----
+const talentaWrap = document.getElementById('talentaWrap');
+CONFIG.talenta.forEach((item,i)=>{
+  const el = document.createElement('div');
+  el.className='acc-item';
+  const video = item.videoUrl ? `<p style="margin-top:10px;"><a href="${item.videoUrl}" target="_blank" rel="noopener" style="color:var(--teal); font-weight:600;">▶ Tonton video tutorial</a></p>` : '';
+  el.innerHTML = `
+    <div class="acc-q" onclick="toggleAcc(${i})">
+      <span>${item.q}</span><span class="plus">+</span>
+    </div>
+    <div class="acc-a" id="acc-a-${i}">
+      <div class="acc-a-in">
+        <ol>${item.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+        ${video}
+      </div>
+    </div>`;
+  talentaWrap.appendChild(el);
+});
+function toggleAcc(i){
+  const item = talentaWrap.children[i];
+  const body = document.getElementById('acc-a-'+i);
+  const isOpen = item.classList.contains('open');
+  // close all
+  Array.from(talentaWrap.children).forEach((c,idx)=>{
+    c.classList.remove('open');
+    document.getElementById('acc-a-'+idx).style.maxHeight = null;
+  });
+  if(!isOpen){
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight+'px';
+  }
+}
+
+// ---- contact strip (bottom of every page) ----
+document.getElementById('contactSlot').innerHTML = `
+  <div class="contact-strip">
+    <div>
+      <div class="t">Ada kendala?</div>
+      <div class="s">Hubungi ${CONFIG.hrName} — ${CONFIG.hrContact}</div>
+    </div>
+    <a class="btn" href="${CONFIG.hrWhatsapp}" target="_blank" rel="noopener">Chat WhatsApp HR ↗</a>
+  </div>`;
+
+render();
+</script>
+</body>
+</html>
